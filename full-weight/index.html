@@ -88,7 +88,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 <body>
 <main id="top">
 <header>
-<div class="mast eyebrow"><span>DeepSeek V4.1 Flash 1214 · full weights</span><time>Status 17 December 2026, 12:29 Eastern</time></div>
+<div class="mast eyebrow"><span>DeepSeek V4.1 Flash 1214 · full weights</span><time>Status 17 December 2026, 13:12 Eastern</time></div>
 <h1>Full-weight DeepSeek on one RTX&nbsp;5090</h1>
 <p class="intro">We run the released DeepSeek V4.1 Flash 1214 with its original weights on one desktop PC. The model file is 510 GB, more than the GPU and the RAM can hold. This page shows how we made it write faster, and what each step costs. It continues our <a href="https://arianjad.github.io/deepseek-1214-report/">report of 16 December</a>; the numbers here are newer.</p>
 <div class="hero">
@@ -147,7 +147,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 <p>We skipped the two weakest experts in ten layers at a time and measured the KL that this adds. Per millisecond saved, skipping in layers 20-39 costs two to three times less than in layers 0-19. The errors are wide, because this test used 8 conversations.</p>
 <figure><h3>Extra KL per millisecond saved, when skipping in ten layers at a time</h3><div class="row"><div class="lab">Layers 0-9</div><div class="track" style="--tick:16.67%"><div class="hb" style="left:0;width:40.77%" tabindex="0" data-tip="Layers 0-9: 4.9 ± 1.5 × 10⁻⁴ KL per ms saved (27.4 ± 8.2 for 5.6 ms)"></div><div class="err" style="left:28.57%;width:calc(52.98% - 28.57%)"></div><span class="val" style="left:calc(52.98% + 8px);top:6px">4.9</span></div></div><div class="row"><div class="lab">Layers 10-19</div><div class="track" style="--tick:16.67%"><div class="hb" style="left:0;width:63.05%" tabindex="0" data-tip="Layers 10-19: 7.6 ± 2.0 × 10⁻⁴ KL per ms saved (40.1 ± 10.7 for 5.3 ms)"></div><div class="err" style="left:46.23%;width:calc(79.87% - 46.23%)"></div><span class="val" style="left:calc(79.87% + 8px);top:6px">7.6</span></div></div><div class="row"><div class="lab">Layers 20-29</div><div class="track" style="--tick:16.67%"><div class="hb" style="left:0;width:27.50%" tabindex="0" data-tip="Layers 20-29: 3.3 ± 1.1 × 10⁻⁴ KL per ms saved (13.2 ± 4.3 for 4.0 ms)"></div><div class="err" style="left:18.54%;width:calc(36.46% - 18.54%)"></div><span class="val" style="left:calc(36.46% + 8px);top:6px">3.3</span></div></div><div class="row"><div class="lab">Layers 30-39</div><div class="track" style="--tick:16.67%"><div class="hb" style="left:0;width:18.88%" tabindex="0" data-tip="Layers 30-39: 2.3 ± 1.0 × 10⁻⁴ KL per ms saved (11.1 ± 5.1 for 4.9 ms)"></div><div class="err" style="left:10.20%;width:calc(27.55% - 10.20%)"></div><span class="val" style="left:calc(27.55% + 8px);top:6px">2.3</span></div></div><div class="row"><div></div><div><div class="axis"><span style="left:0.00%">0</span><span style="left:16.67%">2</span><span style="left:33.33%">4</span><span style="left:50.00%">6</span><span style="left:66.67%">8</span><span style="left:83.33%">10</span></div><div class="axisname">extra KL × 10⁻⁴ per ms saved (shorter = cheaper)</div></div></div><figcaption>The two weakest experts skipped in ten layers at a time, on 8 of the 16 conversations. Saved time is calculated from the timer data. Error bars: one standard error of the extra KL.</figcaption><details><summary>Table view</summary><div class="scroll"><table><tr><th class="">Layers</th><th class="n">Extra KL, × 10⁻⁴</th><th class="n">Saved, ms per token</th><th class="n">Per ms saved</th></tr><tr><td class="">0-9</td><td class="n">27.4 ± 8.2</td><td class="n">5.6</td><td class="n">4.9</td></tr><tr><td class="">10-19</td><td class="n">40.1 ± 10.7</td><td class="n">5.3</td><td class="n">7.6</td></tr><tr><td class="">20-29</td><td class="n">13.2 ± 4.3</td><td class="n">4.0</td><td class="n">3.3</td></tr><tr><td class="">30-39</td><td class="n">11.1 ± 5.1</td><td class="n">4.9</td><td class="n">2.3</td></tr></table></div></details></figure>
 <p>The four groups add up to the effect of all 40 layers together (91.9 against 92.3 × 10⁻⁴). So the damage adds up layer by layer. A plan that skips more in the later layers could give the same speed for less change.</p>
-<p>We then tested two such plans on 8 conversations. The milder plan skips up to the three weakest picks in layers 20-39 when they are on the SSDs, and only the weakest pick in layers 0-19. It did 19% less damage than the skip rule (extra KL 37.9 ± 9.7 against 47.0 ± 12.9 × 10⁻⁴; paired difference −9.1 ± 5.6). But it also saved about 1.2 ms less work per token. At the skip rule's price per millisecond, that leaves 5 ± 6 × 10⁻⁴ in its favour: no clear gain. This is about the gain that the layer result predicted (36-40 instead of 45 × 10⁻⁴ at equal work), and 8 conversations cannot resolve a difference this small. The stronger plan also skips the two weakest picks in layers 20-39. It saves about 2 ms more work than the skip rule, but adds 24.9 ± 9.5 × 10⁻⁴ more damage: about 12 × 10⁻⁴ per millisecond, far more than the 2-3 of the layer test above. On top of the skip rule, the prices of the layer test do not simply add.</p>
+<p>We then tested two such plans on 8 conversations. The milder plan skips up to the three weakest picks in layers 20-39 when they are on the SSDs, and only the weakest pick in layers 0-19. The layer test predicted its damage well: 37.2 × 10⁻⁴ predicted, 37.9 ± 9.7 measured. That is 19% less damage than the skip rule (47.0 ± 12.9; paired difference −9.1 ± 5.6). Whether it is also as fast is open. Two calculations of the work it saves disagree, from 8% less than the skip rule to the same. The best calculation so far puts it 1.3 points of speed behind the skip rule. <strong>Its speed is being measured.</strong> The stronger plan also skips the two weakest picks in layers 20-39; it did more damage than the skip rule (24.9 ± 9.5 × 10⁻⁴ more, paired).</p>
 
 <h3>Skip only while the model thinks</h3>
 <p>The model first writes a thinking part, then its answer. If we skip only during the thinking part, the answer stays much closer to the original:</p>
@@ -174,11 +174,11 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 </ul>
 <h3>Running at the time of this page</h3>
 <ul class="steps">
-<li><strong>More GPU places per layer.</strong> Today the engine's limit of 24 gives the 23 GPU places per layer of section 01. The speed test raises the limit to 26 and 28. Calculated: four more places save about 2.5-3 ms per token, with the same expert choices.</li>
+<li><strong>Speed of the per-layer plans.</strong> The milder plan of section 04, and a new plan from a search over groups of layers, against the skip rule on the ten prompts.</li>
+<li><strong>Copy expected experts to the GPU in idle moments:</strong> while the CPU waits for the router or the SSDs, copy the RAM experts that the engine expects next to the GPU. +4 to +8% in a replay (a calculation on the timings and guesses recorded in real runs). The test first checks that every copied expert is correct, then measures speed.</li>
 </ul>
 <h3>Calculated, not tested</h3>
 <ul class="steps">
-<li><strong>Copy expected experts to the GPU in idle moments:</strong> while the CPU waits for the router or the SSDs, copy the RAM experts that the engine expects next to the GPU. +4 to +8% in a replay (a calculation on the timings and guesses recorded in real runs). A test is prepared.</li>
 <li><strong>Faster RAM settings in the PC's firmware:</strong> +6 to +16% on top of the skip rule. It needs a restart of the PC.</li>
 <li><strong>151 instead of 127 experts per layer in RAM:</strong> about +3%.</li>
 <li><strong>A second GPU:</strong> +31% with 16 GB to +63% with 32 GB, without the skip rule.</li>
@@ -189,7 +189,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 <section id="all">
 <div class="eyebrow">06 · Details</div>
 <h2>All results</h2>
-<p>These tables hold every number, for readers who want them. The Test column names the folder of each run in our notes. Each gain comes from a pair of runs inside one test session, unless the row says otherwise. The PC's speed drifted by up to 7% between sessions.</p>
+<p>These tables hold every number, for readers who want them. The Test column names the folder of each run in our notes. Each gain comes from a pair of runs inside one test session, unless the row says otherwise. The PC's speed drifted by up to 7% between sessions. Even inside one session, six whole runs of one setting differed by 2.9% per pair. <strong>So a difference below about 3% between two whole runs says nothing</strong>; comparing the same prompts across two runs is steadier (1.4%).</p>
 <details><summary>Speedups that keep the model's choices (installed)</summary>
 <div class="scroll"><table>
 <tr><th>Speedup</th><th>Gain in its own test</th><th>Test</th></tr>
@@ -220,7 +220,8 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 <div class="scroll"><table>
 <tr><th>Idea</th><th>Result</th><th>Test</th></tr>
 <tr><td>Load SSD experts into the CPU cache as soon as they land</td><td>landed experts 2.3-2.9 ms cheaper per token, no gain overall</td><td><code>wide01</code></td></tr>
-<tr><td>Load guessed experts into the CPU cache in idle time</td><td>1.8% slower</td><td><code>warm01</code></td></tr>
+<tr><td>Load guessed experts into the CPU cache in idle time</td><td>no gain shown: 1.8% slower, inside the noise</td><td><code>warm01</code></td></tr>
+<tr><td>Allow more GPU places per layer (a limit of 26 or 28 instead of 24)</td><td>no change: every run still had 23 places, because only about 0.9 GiB of GPU memory stays free while the model writes</td><td><code>places01</code></td></tr>
 <tr><td>Compute each SSD expert the moment it lands</td><td>no gain shown</td><td><code>add01</code></td></tr>
 <tr><td>First version of early SSD reads</td><td>no gain or slower; its reader had a bug</td><td><code>stall02</code>, <code>predict01</code></td></tr>
 <tr><td>More early SSD reads in flight (8 or 16 per drive); a lower confidence limit for the draft model's guesses</td><td>inside the spread</td><td><code>next02</code></td></tr>
@@ -240,7 +241,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 <div>
 <p><strong>Machine.</strong> One Windows PC: RTX 5090 (32 GB, 575 W), Ryzen 9 9950X3D, 192 GB RAM, two SSDs. One request at a time.</p>
 <p><strong>Model.</strong> The released 510 GB DeepSeek V4.1 Flash 1214, with its original MXFP4 expert weights, in a local build of the Basalt inference engine.</p>
-<p><strong>Speed.</strong> Tokens per second after the first token, from the engine's timer. Where we could, we ran both settings of a comparison in one test session, because the same setting drifted by up to 7% between sessions. The tables mark the exceptions. Long answers run faster than short ones.</p>
+<p><strong>Speed.</strong> Tokens per second after the first token, from the engine's timer. Where we could, we ran both settings of a comparison in one test session, because the same setting drifted by up to 7% between sessions. The tables mark the exceptions. Inside one session, whole runs of one setting still differ by about 3%. Long answers run faster than short ones.</p>
 </div>
 <div>
 <p><strong>Fidelity.</strong> KL from the original model's next-token probabilities on 16 conversations (5,876 positions), with the recorded text fed in two tokens at a time. The reference is the original model at its released precision. Errors are one standard error: over conversations for KL, over prompts for speed.</p>
@@ -248,7 +249,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 </div>
 </div>
 <p class="small"><strong>Test names</strong> (folders of our notes): path <code>github01</code>, <code>partial01</code>, <code>full01</code>, <code>reddit02</code>, <code>skip10</code>; time per token <code>skip10</code>; fidelity <code>skip01</code>, <code>ssd01</code>, <code>rules01</code>, <code>prior02</code>; layers and thinking <code>rules02</code>; graded tasks <code>grade04</code>-<code>grade06</code>.</p>
-<p class="small"><a href="#top">Back to the top ↑</a> · DeepSeek V4.1 Flash 1214 · 17 December 2026, 12:29 Eastern</p>
+<p class="small"><a href="#top">Back to the top ↑</a> · DeepSeek V4.1 Flash 1214 · 17 December 2026, 13:12 Eastern</p>
 </section>
 </main>
 <div id="tip" role="tooltip"></div>
