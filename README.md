@@ -2,6 +2,8 @@
 
 **[Open the interactive report](https://arianjad.github.io/deepseek-1214-report/)**
 
+**New, 17 December: [the full weights, sped up](https://arianjad.github.io/deepseek-1214-report/full-weight/).** The original model now writes about 18 tokens per second with its own expert choices. A rule that skips weak experts adds 36%, with a small change in the output.
+
 We measured nine quantizations on one PC and ran a separate experiment with the native weights on two SSDs.
 
 - [Compare speed, file size and next-token fidelity](https://arianjad.github.io/deepseek-1214-report/#plots). Switch between a worked explanation, an essay and a Python task with reasoning.

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Full-weight DeepSeek 1214 on one RTX 5090</title>
+<style>
+:root{--paper:#fcfcf9;--card:#ffffff;--ink:#122d38;--quiet:#4a6470;--rule:#d5dfe0;--teal:#006c62;--link:#005f5c;--soft:#e9f5f0;--deep:#153844;--deepink:#ffffff;--deepquiet:#bfe6dc;
+--grid:#e7e7e7;--axis:#c2c2c2;--t2:#666666;--gpu:#257de0;--ram:#00b894;--ssd:#f47230;--other:#b9c3c7;--skip:#6a4ce2;--exact:#122d38;--tip:#122d38;--tipink:#ffffff}
+@media (prefers-color-scheme:dark){:root{--paper:#0f1416;--card:#191919;--ink:#e6eef0;--quiet:#a3b6bc;--rule:#2b3639;--teal:#4fc3b4;--link:#74d6c9;--soft:#16272a;--deep:#0b2e38;--deepink:#ffffff;--deepquiet:#9fe0d3;
+--grid:#303030;--axis:#474747;--t2:#9c9c9c;--gpu:#338ced;--ram:#00a888;--ssd:#e76624;--other:#5c666b;--skip:#9887ef;--exact:#e6eef0;--tip:#e6eef0;--tipink:#0f1416}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+main{width:min(980px,92%);margin:0 auto;padding-bottom:48px}
+header{border-top:6px solid var(--teal);padding-top:16px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.02em;line-height:1.12;margin:0}
+h1{font-size:clamp(32px,5vw,54px);margin:14px 0 12px}
+h2{font-size:clamp(26px,3.4vw,38px);margin:4px 0 14px}
+h3{font-size:19px;line-height:1.3;margin:26px 0 8px}
+p{margin:0 0 .85em;max-width:76ch}
+a{color:var(--link);font-weight:600;text-underline-offset:3px}
+.eyebrow,.key,nav{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);font-weight:650}
+.mast{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+.mast time{color:var(--quiet);font-size:14px;text-transform:none;letter-spacing:0;font-weight:400}
+.intro{font-size:clamp(18px,2vw,21px);line-height:1.45}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;border-block:1px solid var(--rule);padding:11px 0;margin-top:22px;text-transform:none;letter-spacing:.01em;font-size:15px}
+nav a{text-decoration:none}
+section{margin-top:30px;padding-top:26px;border-top:1px solid var(--rule)}
+.hero{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin:20px 0 12px}
+.hero>div{padding:20px 24px;background:var(--soft)}
+.hero>div+div{background:var(--deep);color:var(--deepink)}
+.hero>div+div .key{color:var(--deepquiet)}
+.big{font-size:clamp(30px,4.2vw,44px);line-height:1.1;font-weight:650;letter-spacing:-.02em;margin:8px 0 10px}
+.hero p{font-size:16px;line-height:1.5;margin-bottom:.5em}
+.small,figcaption,details,.note{font-size:15px;color:var(--quiet);line-height:1.5}
+figure{margin:18px 0;padding:16px 18px 14px;background:var(--card);border:1px solid var(--rule);border-radius:10px}
+figure h3{margin:0 0 4px;font-size:17px}
+figcaption{margin-top:10px}
+.steps{padding-left:1.3em;margin:0 0 1em}.steps li{margin:0 0 .6em;max-width:76ch}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.box{border-left:4px solid var(--teal);background:var(--soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.box p:last-child{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;margin:8px 0 4px}
+th,td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-weight:650;color:var(--quiet)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+details{margin:12px 0}
+summary{cursor:pointer;color:var(--link);font-weight:650}
+code{font-size:.92em}
+/* charts */
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--t2);margin:6px 0 4px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.legend .lc::before{border-radius:50%}
+.legend .lr::before{border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2px var(--c)}
+.axis{position:relative;height:20px;font-size:13px;color:var(--t2);font-variant-numeric:tabular-nums}
+.axis span{position:absolute;transform:translateX(-50%)}
+.axisname{font-size:13px;color:var(--t2);text-align:right}
+.track{position:relative;height:30px;background:repeating-linear-gradient(to right,var(--grid) 0 1px,transparent 1px calc(var(--tick)))}
+.grp{font-size:13px;color:var(--t2);margin:14px 0 2px;border-top:1px solid var(--grid);padding-top:8px}
+.grp:first-of-type{border-top:0;margin-top:4px}
+.row{display:grid;grid-template-columns:minmax(150px,30%) 1fr;gap:10px;align-items:center;margin:6px 0}
+.row>.lab{font-size:15px;line-height:1.3}
+.row>.lab small{display:block;color:var(--t2);font-size:13px}
+.seg{position:absolute;top:14px;height:2px;background:var(--axis)}
+.seg.go{background:var(--ink);opacity:.55}
+.dot{position:absolute;top:15px;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;box-shadow:0 0 0 2px var(--card)}
+.dot.a{background:var(--card);border:2px solid var(--exact)}
+.dot.b{background:var(--exact)}
+.dot.s{background:var(--skip)}
+.val{position:absolute;top:6px;background:var(--card);padding:0 3px;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{position:relative;display:flex;height:28px;gap:2px}
+.bar>i{display:block;height:100%;border-radius:4px;font-style:normal;color:#fff;font-size:13px;line-height:28px;padding-left:6px;overflow:visible;white-space:nowrap}
+.bar>i.lt{color:#0b0b0b}
+.tot{font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:8px;white-space:nowrap;align-self:center}
+.hb{position:absolute;top:8px;height:14px;border-radius:0 4px 4px 0;background:var(--skip)}
+.err{position:absolute;top:15px;height:2px;background:var(--ink)}
+.err::before,.err::after{content:"";position:absolute;top:-5px;width:2px;height:12px;background:var(--ink)}
+.err::before{left:0}.err::after{right:0}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+[data-tip]{cursor:default}
+[data-tip]:focus{outline:2px solid var(--link);outline-offset:2px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--tip);color:var(--tipink);font-size:14px;line-height:1.35;padding:6px 9px;border-radius:6px;max-width:260px;display:none}
+@media (max-width:700px){.hero,.cols{grid-template-columns:1fr}.row{grid-template-columns:1fr;gap:2px}.hero>div{padding:16px 18px}figure{padding:12px 12px 10px}}
+</style>
+</head>
+<body>
+<main id="top">
+<header>
+<div class="mast eyebrow"><span>DeepSeek V4.1 Flash 1214 · full weights</span><time>Status 17 December 2026, 12:29 Eastern</time></div>
+<h1>Full-weight DeepSeek on one RTX&nbsp;5090</h1>
+<p class="intro">We run the released DeepSeek V4.1 Flash 1214 with its original weights on one desktop PC. The model file is 510 GB, more than the GPU and the RAM can hold. This page shows how we made it write faster, and what each step costs. It continues our <a href="https://arianjad.github.io/deepseek-1214-report/">report of 16 December</a>; the numbers here are newer.</p>
+<div class="hero">
+<div><div class="key">Original weights, original expert choices</div>
+<div class="big">about 18 tokens/s</div>
+<p>17.6 tokens per second on ten new prompts, 18.3 on two long answers. We started at 7.5, on short answers. In one like-for-like test on two prompts, our changes gave +66%. The model still computes every expert (sub-network) that it chooses. This version is installed on the PC as a selectable model.</p></div>
+<div><div class="key">Skip weak experts</div>
+<div class="big">23.6 tokens/s</div>
+<p>+36% on the same ten prompts. The rule skips a token's weakest experts when the GPU does not hold them. The output changes slightly; section 04 measures how much. <strong>Tested, not in daily use yet.</strong></p></div>
+</div>
+<p class="small">Speeds count only the writing, after the first token. We compare two settings inside one test session (runs done back to back), because the PC's speed drifts between sessions. The steps used different test texts, so do not multiply their gains.</p>
+<nav><a href="#fit">How it fits</a><a href="#path">Four steps</a><a href="#time">Where the time goes</a><a href="#cost">What skipping costs</a><a href="#open">What is open</a><a href="#all">All results</a><a href="#method">Method</a></nav>
+</header>
+
+<section id="fit">
+<div class="eyebrow">01 · The problem</div>
+<h2>How can 510 GB run on one PC?</h2>
+<p>DeepSeek V4.1 Flash 1214 is a mixture-of-experts model. Each of its 40 layers holds 384 <strong>experts</strong>. An expert is a small network of 18.8 MB. For each token (a word or a part of a word), a <strong>router</strong> in each layer scores all 384 experts and picks 6. The layer adds the outputs of these 6 experts, each with the weight that the router gave it.</p>
+<p>The experts take 289 GB of the 510 GB file. Most of the rest is a lookup table of 203 GB. For each token the model needs only a few of its rows, and the engine reads just those. The released model already stores its experts at about 4 bits per weight (the MXFP4 format). We keep these weights as released. Compressed versions shrink them further, and so they change the model.</p>
+<p>So a token uses only 6 of 384 experts per layer. But it needs those 6 at once, and the router picks them only when the token arrives. Our PC has an RTX 5090 GPU with 32 GB of memory, 192 GB of RAM and two SSDs. Each layer has room for 23 experts on the GPU and 127 in RAM. All other experts stay on the SSDs. The engine reads an expert from the SSDs when a token picks it.</p>
+<figure><h3>Places for the 384 experts of one layer</h3><div class="legend"><span style="--c:var(--gpu)">GPU: 23</span><span style="--c:var(--ram)">RAM: 127</span><span style="--c:var(--ssd)">SSDs: all others</span></div><div class="bar" style="margin:8px 0"><i style="width:5.99%;background:var(--gpu)" tabindex="0" data-tip="GPU: 23 places per layer"></i><i style="width:33.07%;background:var(--ram)" tabindex="0" data-tip="RAM: 127 places per layer">127 in RAM</i><i style="width:60.94%;background:var(--ssd)" tabindex="0" data-tip="SSDs: all other experts">all others: on the SSDs</i></div><figcaption>The GPU keeps 11 experts per layer for good and uses its other 12 places for copies of recently used experts. A token picks 6 experts per layer, wherever they are.</figcaption><details><summary>Table view</summary><div class="scroll"><table><tr><th class="">Where</th><th class="n">Places per layer</th></tr><tr><td class="">GPU</td><td class="n">23</td></tr><tr><td class="">RAM</td><td class="n">127</td></tr><tr><td class="">SSDs only</td><td class="n">all others</td></tr></table></div></details></figure>
+<p>The GPU computes an expert in its own memory quickly. The processor (CPU) computes an expert in RAM, and it reads the RAM at about 53 GB/s. An expert on the SSDs must first come off the drives. So the time for one token is mostly the time to move and read expert weights. Each speedup on this page does one of two things: it reads fewer bytes per token, or it reads them faster and beside other work.</p>
+</section>
+
+<section id="path">
+<div class="eyebrow">02 · What we changed</div>
+<h2>Four steps</h2>
+<ol class="steps">
+<li><strong>Start.</strong> One SSD and no draft model: 7.5 tokens/s on two prompts (a hash table in C and a short story, 256 tokens each). The inference engine is Basalt, the program that runs the model on this PC.</li>
+<li><strong>Draft model, then a second SSD.</strong> A small <strong>draft model</strong> guesses the next few tokens. The big model checks all guesses in one <strong>pass</strong> (one run through the 40 layers), so each expert it fetches serves several tokens. In one session this took the two prompts from 7.5 to 9.3 tokens/s. Then we split every expert into two halves, one on each SSD, and read both halves at the same time. That gave +22% with 180 of the 384 experts per layer split, then +12% more with all of them split, each inside one session (our 16 December page shows these runs).</li>
+<li><strong>Better placement and timing.</strong> These changes decide where experts wait and when they move. None of them changes which experts the model uses. For example, the GPU keeps the experts used most in the last passes, the engine starts SSD reads early for the experts it expects next, and the experts of the prompt stay in RAM. We ran one program with these changes off and on, on answers of about 1,000 tokens. "Off" means one SSD, the draft model, and none of the changes. It gave 11.0 and 18.3 tokens/s (+66%, one run each, in one session). So this gain includes the second SSD of step 2.</li>
+<li><strong>Skip weak experts.</strong> The model drops its weakest expert of a token unless the GPU holds it. It also drops the second-weakest expert if that expert would come from the SSDs. On ten new prompts in one session, the <strong>installed set</strong> (steps 1-3, as now installed) wrote 17.6 tokens/s, and with the skip rule 23.6 (+36%). This rule changes the output slightly (section 04).</li>
+</ol>
+<figure><h3>Writing speed in three like-for-like tests</h3><div class="legend"><span class="lr" style="--c:var(--exact)">before</span><span class="lc" style="--c:var(--exact)">after, same expert choices</span><span class="lc" style="--c:var(--skip)">after, changes the output slightly</span></div><div class="grp">Test A: two prompts (C code, a story), answers of 256 tokens, one SSD</div><div class="row"><div class="lab">Draft model<small>without and with, one session</small></div><div class="track" style="--tick:17.86%"><div class="seg go" style="left:26.81%;width:calc(33.11% - 26.81%)"></div><div class="dot a" style="left:26.81%" tabindex="0" data-tip="One SSD, no draft model: 7.5 tokens/s"></div><div class="dot b" style="left:33.11%" tabindex="0" data-tip="With the draft model: 9.3 tokens/s"></div><span class="val" style="right:calc(100% - 26.81% + 10px)">7.5</span><span class="val" style="left:calc(33.11% + 10px)">9.3</span></div></div><div class="grp">Test B: the same two prompts, answers of about 1,000 tokens, draft model on</div><div class="row"><div class="lab">Second SSD, placement and timing<small>one program, changes off and on, one session</small></div><div class="track" style="--tick:17.86%"><div class="seg go" style="left:39.32%;width:calc(65.44% - 39.32%)"></div><div class="dot a" style="left:39.32%" tabindex="0" data-tip="Off (one SSD, none of the changes): 11.0 tokens/s"></div><div class="dot b" style="left:65.44%" tabindex="0" data-tip="On: 18.3 tokens/s (+66%)"></div><span class="val" style="right:calc(100% - 39.32% + 10px)">11.0</span><span class="val" style="left:calc(65.44% + 10px)">18.3</span></div></div><div class="grp">Test C: ten new prompts, shorter answers</div><div class="row"><div class="lab">Skip rule<small>installed set without and with, one session</small></div><div class="track" style="--tick:17.86%"><div class="seg go" style="left:62.91%;width:calc(84.15% - 62.91%)"></div><div class="dot a" style="left:62.91%" tabindex="0" data-tip="Installed set: 17.6 tokens/s"></div><div class="dot s" style="left:84.15%" tabindex="0" data-tip="With the skip rule: 23.6 tokens/s (+36%)"></div><span class="val" style="right:calc(100% - 62.91% + 10px)">17.6</span><span class="val" style="left:calc(84.15% + 10px)">23.6</span></div></div><div class="row"><div></div><div><div class="axis"><span style="left:0.00%">0</span><span style="left:17.86%">5</span><span style="left:35.71%">10</span><span style="left:53.57%">15</span><span style="left:71.43%">20</span><span style="left:89.29%">25</span></div><div class="axisname">tokens per second after the first token</div></div></div><figcaption>Hollow dot: before the change. Filled dot: after it. The three tests use different texts, so read each row on its own: longer answers run faster, and the PC's speed drifts by up to 7% between sessions.</figcaption><details><summary>Table view</summary><div class="scroll"><table><tr><th class="">Change</th><th class="">Test</th><th class="n">Before</th><th class="n">After</th><th class="n">Gain</th></tr><tr><td class="">Draft model</td><td class="">A: 2 prompts, 256 tokens</td><td class="n">7.5</td><td class="n">9.3</td><td class="n">+24%</td></tr><tr><td class="">Second SSD alone</td><td class="">the same 2 prompts, two sessions</td><td class="n"></td><td class="n"></td><td class="n">+22%, then +12%</td></tr><tr><td class="">Second SSD, placement and timing</td><td class="">B: 2 prompts, ~1,000 tokens</td><td class="n">11.0</td><td class="n">18.3</td><td class="n">+66%</td></tr><tr><td class="">Skip rule</td><td class="">C: 10 prompts</td><td class="n">17.6</td><td class="n">23.6</td><td class="n">+35.7 ± 2.2%</td></tr></table></div></details></figure>
+<p>Steps 1-3 keep the model's own rule for picking experts. Their output differs from the reference computation of the original model only by small numerical differences in the engine. These can flip a close pick now and then, and the most likely next token differs at 1.7% of positions. Reading prompts from both SSDs also cut the wait for the first token: a 3,000-token prompt now gives its first token after 14.8 s instead of 27.7 s.</p>
+</section>
+
+<section id="time">
+<div class="eyebrow">03 · Today's limit</div>
+<h2>Where does the time go?</h2>
+<p>We timed each layer of each pass on the ten prompts. Per written token, the installed set takes 56.8 ms on average. Of this, 35.5 ms go to experts in RAM: the CPU computes its share while copies to the GPU run beside it, and both read the RAM. The SSD experts take 11.5 ms: 5.6 ms of waiting and 5.9 ms of computing. In the "router wait", the CPU waits while the GPU runs the first part of the layer and the router picks the experts.</p>
+<figure><h3>Time for one token, ten prompts</h3><div class="legend"><span style="--c:var(--gpu)">Router wait</span><span style="--c:var(--ram)">RAM experts</span><span style="--c:var(--ssd)">SSD experts</span><span style="--c:var(--other)">Other</span></div><div class="row"><div class="lab">All chosen experts (installed)</div><div style="display:flex"><div class="bar" style="width:75.73%"><i class="" style="width:10.21%;background:var(--gpu)" tabindex="0" data-tip="Router wait: 5.8 ms per token (the GPU runs the first part of the layer and the router picks the experts; the CPU waits)"></i><i class="" style="width:62.50%;background:var(--ram)" tabindex="0" data-tip="RAM experts: 35.5 ms per token (the CPU computes its share; copies to the GPU run beside it; both read the RAM)">35.5</i><i class="" style="width:20.25%;background:var(--ssd)" tabindex="0" data-tip="SSD experts: 11.5 ms per token (waiting for SSD reads, then computing those experts)">11.5</i><i class="lt" style="width:6.87%;background:var(--other)" tabindex="0" data-tip="Other: 3.9 ms per token (work outside the expert layers, and small CPU tasks)"></i></div><span class="tot">56.8 ms</span></div></div><div class="row"><div class="lab">Skip rule</div><div style="display:flex"><div class="bar" style="width:56.53%"><i class="" style="width:14.39%;background:var(--gpu)" tabindex="0" data-tip="Router wait: 6.1 ms per token (the GPU runs the first part of the layer and the router picks the experts; the CPU waits)"></i><i class="" style="width:59.67%;background:var(--ram)" tabindex="0" data-tip="RAM experts: 25.3 ms per token (the CPU computes its share; copies to the GPU run beside it; both read the RAM)">25.3</i><i class="" style="width:17.69%;background:var(--ssd)" tabindex="0" data-tip="SSD experts: 7.5 ms per token (waiting for SSD reads, then computing those experts)"></i><i class="lt" style="width:8.49%;background:var(--other)" tabindex="0" data-tip="Other: 3.6 ms per token (work outside the expert layers, and small CPU tasks)"></i></div><span class="tot">42.4 ms</span></div></div><div class="row"><div></div><div><div class="axis"><span style="left:0.00%">0</span><span style="left:13.33%">10</span><span style="left:26.67%">20</span><span style="left:40.00%">30</span><span style="left:53.33%">40</span><span style="left:66.67%">50</span><span style="left:80.00%">60</span><span style="left:93.33%">70</span></div><div class="axisname">milliseconds per token</div></div></div><figcaption>Measured from a timer in every layer of every pass, in one session. The parts are rounded, so they may not add up to the total exactly.</figcaption><details><summary>Table view</summary><div class="scroll"><table><tr><th class="">Part</th><th class="n">Installed, ms</th><th class="n">Skip rule, ms</th></tr><tr><td class="">Router wait: the GPU runs the first part of the layer and the router picks the experts; the CPU waits</td><td class="n">5.8</td><td class="n">6.1</td></tr><tr><td class="">RAM experts: the CPU computes its share; copies to the GPU run beside it; both read the RAM</td><td class="n">35.5</td><td class="n">25.3</td></tr><tr><td class="">SSD experts: waiting for SSD reads, then computing those experts</td><td class="n">11.5</td><td class="n">7.5</td></tr><tr><td class="">Other: work outside the expert layers, and small CPU tasks</td><td class="n">3.9</td><td class="n">3.6</td></tr><tr><td class="">Total per token</td><td class="n">56.8</td><td class="n">42.4</td></tr></table></div></details></figure>
+<p>The skip rule cuts the RAM part to 25.3 ms and the SSD part to 7.5 ms. The draft model gives about two tokens per pass on these prompts, so each fetched expert serves about two tokens. <strong>RAM speed now sets the pace.</strong> The bare wait for the SSDs is only 5.6 of 56.8 ms. So better SSD timing alone can give at most about 11% (calculated).</p>
+</section>
+
+<section id="cost">
+<div class="eyebrow">04 · Speed or fidelity?</div>
+<h2>What does skipping cost?</h2>
+<p>Skipping changes the output, so we measured how far it moves from the original model. We fed 16 recorded conversations (5,876 tokens of physics, code, prose, and tool use, where the model calls programs) through the model. At each position we compared its probabilities for the next token with those of a reference computation of the original model. The measure is the <strong>Kullback–Leibler divergence (KL)</strong>, in nats per token (natural-log units; our 16 December page calls it KLD). Zero means identical predictions.</p>
+<p>Two reference values set the scale. With no rule, KL is already 0.0036, because the engine's arithmetic differs slightly from the reference computation. The best compressed version of the model that we tested gives 0.0119. It stores its experts at 3.00 bits per weight; our 16 December page calls it Diffbot 3.00 and gives its speed, measured with other prompts and settings.</p>
+<figure><h3>Writing speed against distance from the original</h3><div class="legend"><span class="lc" style="--c:var(--exact)">same expert choices</span><span class="lc" style="--c:var(--skip)">changes the expert choices</span></div><div class="axisname" style="text-align:left;margin-top:8px">↑ writing speed against the installed set</div><div style="position:relative;height:280px;margin:22px 8px 34px 40px"><div style="position:absolute;left:0;right:0;top:90.00%;border-top:1px solid var(--axis)"></div><span class="val" style="left:-38px;top:calc(90.00% - 9px);color:var(--t2)">0%</span><div style="position:absolute;left:0;right:0;top:70.00%;border-top:1px solid var(--grid)"></div><span class="val" style="left:-38px;top:calc(70.00% - 9px);color:var(--t2)">+10%</span><div style="position:absolute;left:0;right:0;top:50.00%;border-top:1px solid var(--grid)"></div><span class="val" style="left:-38px;top:calc(50.00% - 9px);color:var(--t2)">+20%</span><div style="position:absolute;left:0;right:0;top:30.00%;border-top:1px solid var(--grid)"></div><span class="val" style="left:-38px;top:calc(30.00% - 9px);color:var(--t2)">+30%</span><div style="position:absolute;left:0;right:0;top:10.00%;border-top:1px solid var(--grid)"></div><span class="val" style="left:-38px;top:calc(10.00% - 9px);color:var(--t2)">+40%</span><span class="val" style="left:0.00%;top:calc(100% + 4px);transform:translateX(-50%);color:var(--t2)">0</span><span class="val" style="left:30.77%;top:calc(100% + 4px);transform:translateX(-50%);color:var(--t2)">0.004</span><span class="val" style="left:61.54%;top:calc(100% + 4px);transform:translateX(-50%);color:var(--t2)">0.008</span><span class="val" style="left:92.31%;top:calc(100% + 4px);transform:translateX(-50%);color:var(--t2)">0.012</span><div style="position:absolute;top:0;bottom:0;left:27.92%;border-left:1.5px dashed var(--t2)"></div><span class="val" style="left:calc(27.92% + 6px);top:2px;color:var(--t2);white-space:normal;line-height:1.25">Floor: no rule<br>0.0036</span><div style="position:absolute;top:0;bottom:0;left:91.85%;border-left:1.5px dashed var(--t2)"></div><span class="val" style="right:calc(100% - 91.85% + 6px);bottom:calc(10.00% + 4px);top:auto;text-align:right;color:var(--t2);white-space:normal;line-height:1.25">Best compressed model<br>0.0119</span><div class="err" style="left:24.77%;width:calc(31.08% - 24.77%);top:90.00%;margin-top:-1px"></div><div class="dot b" style="left:27.92%;top:90.00%;margin-top:-6px" tabindex="0" data-tip="No rule: KL 0.0036 ± 0.0004, speed +0.0 ± 0.0%"></div><div class="err" style="left:37.54%;width:calc(49.69% - 37.54%);top:56.59%;margin-top:-1px"></div><div style="position:absolute;left:43.62%;top:53.50%;height:calc(59.68% - 53.50%);border-left:2px solid var(--ink);margin-left:-1px"></div><div class="dot s" style="left:43.62%;top:56.59%;margin-top:-6px" tabindex="0" data-tip="Prefer in memory*: KL 0.0057 ± 0.0008, speed +16.7 ± 1.5%"></div><span class="val" style="left:calc(49.69% + 8px);top:calc(56.59% - 9px)">Prefer in memory*</span><div class="err" style="left:42.23%;width:calc(53.77% - 42.23%);top:48.02%;margin-top:-1px"></div><div style="position:absolute;left:48.00%;top:42.38%;height:calc(53.66% - 42.38%);border-left:2px solid var(--ink);margin-left:-1px"></div><div class="dot s" style="left:48.00%;top:48.02%;margin-top:-6px" tabindex="0" data-tip="Skip the weakest: KL 0.0062 ± 0.0008, speed +21.0 ± 2.8%"></div><span class="val" style="left:calc(53.77% + 8px);top:calc(48.02% - 9px)">Skip the weakest</span><div class="err" style="left:54.23%;width:calc(70.85% - 54.23%);top:18.61%;margin-top:-1px"></div><div style="position:absolute;left:62.54%;top:14.25%;height:calc(22.97% - 14.25%);border-left:2px solid var(--ink);margin-left:-1px"></div><div class="dot s" style="left:62.54%;top:18.61%;margin-top:-6px" tabindex="0" data-tip="Skip rule: KL 0.0081 ± 0.0011, speed +35.7 ± 2.2%"></div><span class="val" style="left:calc(70.85% + 8px);top:calc(18.61% - 9px)">Skip rule</span></div><div class="axisname">KL from the original model, nats per token (left = closer) →</div><figcaption>Speed gain on ten prompts against the installed set; error bars are one standard error. The skip rule ran in one session with its own control. The first two rules ran against the installed set in a neighbouring session, so their gains may carry a few percent of drift. *Its KL was measured with four tokens per pass instead of two.</figcaption><details><summary>Table view</summary><div class="scroll"><table><tr><th class="">Rule</th><th class="n">KL</th><th class="n">± SE</th><th class="n">Speed gain</th></tr><tr><td class="">No rule</td><td class="n">0.0036</td><td class="n">0.0004</td><td class="n">reference</td></tr><tr><td class="">Prefer in memory*</td><td class="n">0.0057</td><td class="n">0.0008</td><td class="n">+16.7 ± 1.5%</td></tr><tr><td class="">Skip the weakest</td><td class="n">0.0062</td><td class="n">0.0008</td><td class="n">+21.0 ± 2.8%</td></tr><tr><td class="">Skip rule</td><td class="n">0.0081</td><td class="n">0.0011</td><td class="n">+35.7 ± 2.2%</td></tr><tr><td class="">Best compressed model (Diffbot 3.00 bits per weight)</td><td class="n">0.0119</td><td class="n">0.0017</td><td class="n">other study</td></tr></table></div></details></figure>
+<p>The skip rule gives KL 0.0081 at +36% speed. This KL lies between the two reference values. The rule also solved all 8 graded tasks: arithmetic, a Stark shift, two Python functions that we ran, two tool calls, two numbers from a long log, and a physics answer. Eight tasks catch breakage, not small losses.</p>
+<p>Thinking text changes more under every setting, even with no rule. About one third of our 16 test conversations is thinking. In our recent sessions with AI agents, 84% of the output was thinking, so there the average change is larger than these numbers.</p>
+
+<h3>Where in the model does skipping hurt?</h3>
+<p>We skipped the two weakest experts in ten layers at a time and measured the KL that this adds. Per millisecond saved, skipping in layers 20-39 costs two to three times less than in layers 0-19. The errors are wide, because this test used 8 conversations.</p>
+<figure><h3>Extra KL per millisecond saved, when skipping in ten layers at a time</h3><div class="row"><div class="lab">Layers 0-9</div><div class="track" style="--tick:16.67%"><div class="hb" style="left:0;width:40.77%" tabindex="0" data-tip="Layers 0-9: 4.9 ± 1.5 × 10⁻⁴ KL per ms saved (27.4 ± 8.2 for 5.6 ms)"></div><div class="err" style="left:28.57%;width:calc(52.98% - 28.57%)"></div><span class="val" style="left:calc(52.98% + 8px);top:6px">4.9</span></div></div><div class="row"><div class="lab">Layers 10-19</div><div class="track" style="--tick:16.67%"><div class="hb" style="left:0;width:63.05%" tabindex="0" data-tip="Layers 10-19: 7.6 ± 2.0 × 10⁻⁴ KL per ms saved (40.1 ± 10.7 for 5.3 ms)"></div><div class="err" style="left:46.23%;width:calc(79.87% - 46.23%)"></div><span class="val" style="left:calc(79.87% + 8px);top:6px">7.6</span></div></div><div class="row"><div class="lab">Layers 20-29</div><div class="track" style="--tick:16.67%"><div class="hb" style="left:0;width:27.50%" tabindex="0" data-tip="Layers 20-29: 3.3 ± 1.1 × 10⁻⁴ KL per ms saved (13.2 ± 4.3 for 4.0 ms)"></div><div class="err" style="left:18.54%;width:calc(36.46% - 18.54%)"></div><span class="val" style="left:calc(36.46% + 8px);top:6px">3.3</span></div></div><div class="row"><div class="lab">Layers 30-39</div><div class="track" style="--tick:16.67%"><div class="hb" style="left:0;width:18.88%" tabindex="0" data-tip="Layers 30-39: 2.3 ± 1.0 × 10⁻⁴ KL per ms saved (11.1 ± 5.1 for 4.9 ms)"></div><div class="err" style="left:10.20%;width:calc(27.55% - 10.20%)"></div><span class="val" style="left:calc(27.55% + 8px);top:6px">2.3</span></div></div><div class="row"><div></div><div><div class="axis"><span style="left:0.00%">0</span><span style="left:16.67%">2</span><span style="left:33.33%">4</span><span style="left:50.00%">6</span><span style="left:66.67%">8</span><span style="left:83.33%">10</span></div><div class="axisname">extra KL × 10⁻⁴ per ms saved (shorter = cheaper)</div></div></div><figcaption>The two weakest experts skipped in ten layers at a time, on 8 of the 16 conversations. Saved time is calculated from the timer data. Error bars: one standard error of the extra KL.</figcaption><details><summary>Table view</summary><div class="scroll"><table><tr><th class="">Layers</th><th class="n">Extra KL, × 10⁻⁴</th><th class="n">Saved, ms per token</th><th class="n">Per ms saved</th></tr><tr><td class="">0-9</td><td class="n">27.4 ± 8.2</td><td class="n">5.6</td><td class="n">4.9</td></tr><tr><td class="">10-19</td><td class="n">40.1 ± 10.7</td><td class="n">5.3</td><td class="n">7.6</td></tr><tr><td class="">20-29</td><td class="n">13.2 ± 4.3</td><td class="n">4.0</td><td class="n">3.3</td></tr><tr><td class="">30-39</td><td class="n">11.1 ± 5.1</td><td class="n">4.9</td><td class="n">2.3</td></tr></table></div></details></figure>
+<p>The four groups add up to the effect of all 40 layers together (91.9 against 92.3 × 10⁻⁴). So the damage adds up layer by layer. A plan that skips more in the later layers could give the same speed for less change.</p>
+<p>We then tested two such plans on 8 conversations. The milder plan skips up to the three weakest picks in layers 20-39 when they are on the SSDs, and only the weakest pick in layers 0-19. It did 19% less damage than the skip rule (extra KL 37.9 ± 9.7 against 47.0 ± 12.9 × 10⁻⁴; paired difference −9.1 ± 5.6). But it also saved about 1.2 ms less work per token. At the skip rule's price per millisecond, that leaves 5 ± 6 × 10⁻⁴ in its favour: no clear gain. This is about the gain that the layer result predicted (36-40 instead of 45 × 10⁻⁴ at equal work), and 8 conversations cannot resolve a difference this small. The stronger plan also skips the two weakest picks in layers 20-39. It saves about 2 ms more work than the skip rule, but adds 24.9 ± 9.5 × 10⁻⁴ more damage: about 12 × 10⁻⁴ per millisecond, far more than the 2-3 of the layer test above. On top of the skip rule, the prices of the layer test do not simply add.</p>
+
+<h3>Skip only while the model thinks</h3>
+<p>The model first writes a thinking part, then its answer. If we skip only during the thinking part, the answer stays much closer to the original:</p>
+<div class="scroll"><table>
+<tr><th>Extra KL × 10⁻⁴</th><th class="n">Skip always</th><th class="n">Skip while thinking</th></tr>
+<tr><td>In the thinking part</td><td class="n">75 ± 14</td><td class="n">65 ± 18</td></tr>
+<tr><td><strong>In the answer</strong></td><td class="n"><strong>34 ± 13</strong></td><td class="n"><strong>7 ± 3</strong></td></tr>
+<tr><td>Whole text</td><td class="n">47 ± 13</td><td class="n">26 ± 8</td></tr>
+</table></div>
+<p class="small">Skip rule, on 8 of the 16 conversations; one standard error. The two thinking values agree within their errors.</p>
+<p>This saves time only while the model thinks, which was 84% of the output in our recent agent sessions. We have not measured its speed yet.</p>
+<p class="small">Three other ideas changed the output more for the same saved work: to replace a weak expert by one that the GPU holds, to scale up the weights of the remaining experts, and to read only part of each expert.</p>
+</section>
+
+<section id="open">
+<div class="eyebrow">05 · Next</div>
+<h2>What is open</h2>
+<p>Next we look for speed at little or no cost in quality. One new tool is a <strong>delay</strong>: the engine still computes a weak expert, but adds its part one layer later. The work then runs beside the next layer instead of holding it up. The first quality tests show that a delay changes the output less than a skip, but not zero.</p>
+<h3>Measured: quality, not yet speed</h3>
+<ul class="steps">
+<li><strong>Delay instead of skip.</strong> The delay exists in two versions. The slow version computes every expert on time and only adds the weak experts' part one layer later. It saves no time, but it shows what a delay does to the output. With it, for the picks that the skip rule drops, a delay does about a third of the damage: extra KL 16.5 ± 6.6 against 47.0 ± 12.9 × 10⁻⁴ (8 conversations). To delay stronger picks as well costs more than dropping the weak ones (75.6 ± 14.0). The fast version does the late work beside the next layer, which is what saves time. In its first check it did not give the same tokens as the slow version on one of two texts. Whether that is a bug or rounding is open, so its speed is not measured yet.</li>
+<li><strong>Delay only the SSD experts, skip nothing.</strong> Here the two weakest of a token's six picks come one layer late if they are on the SSDs. The extra KL is 13.5 ± 4.7 × 10⁻⁴ (16 conversations), half the damage of skipping the weakest expert (26.2 ± 5.4). But it also saves much less time: about +5% (calculated). Per millisecond saved, it costs about 4.8 × 10⁻⁴, against 2.4 for skipping the weakest and 3.0 for the skip rule (all savings calculated). <strong>So far, a delay buys less speed per unit of damage than a skip.</strong></li>
+<li><strong>Skip only while the model thinks.</strong> Its quality is measured (section 04), its speed is not.</li>
+</ul>
+<h3>Running at the time of this page</h3>
+<ul class="steps">
+<li><strong>More GPU places per layer.</strong> Today the engine's limit of 24 gives the 23 GPU places per layer of section 01. The speed test raises the limit to 26 and 28. Calculated: four more places save about 2.5-3 ms per token, with the same expert choices.</li>
+</ul>
+<h3>Calculated, not tested</h3>
+<ul class="steps">
+<li><strong>Copy expected experts to the GPU in idle moments:</strong> while the CPU waits for the router or the SSDs, copy the RAM experts that the engine expects next to the GPU. +4 to +8% in a replay (a calculation on the timings and guesses recorded in real runs). A test is prepared.</li>
+<li><strong>Faster RAM settings in the PC's firmware:</strong> +6 to +16% on top of the skip rule. It needs a restart of the PC.</li>
+<li><strong>151 instead of 127 experts per layer in RAM:</strong> about +3%.</li>
+<li><strong>A second GPU:</strong> +31% with 16 GB to +63% with 32 GB, without the skip rule.</li>
+</ul>
+<div class="box"><p><strong>Side track: the compressed model.</strong> The same timing rules also sped up the 2.50-bit compressed version from our 16 December page, by 17%. We focus on the full weights, because the compressed version sits further from the original (KL 0.024).</p></div>
+</section>
+
+<section id="all">
+<div class="eyebrow">06 · Details</div>
+<h2>All results</h2>
+<p>These tables hold every number, for readers who want them. The Test column names the folder of each run in our notes. Each gain comes from a pair of runs inside one test session, unless the row says otherwise. The PC's speed drifted by up to 7% between sessions.</p>
+<details><summary>Speedups that keep the model's choices (installed)</summary>
+<div class="scroll"><table>
+<tr><th>Speedup</th><th>Gain in its own test</th><th>Test</th></tr>
+<tr><td>Draft model; the engine adapts how many tokens it guesses (part of Basalt)</td><td>7.5 → 9.3 tokens/s in one session. The run without the draft model ran once, with one more GPU place per layer.</td><td><code>github01</code></td></tr>
+<tr><td>Each expert read from both SSDs at once</td><td>+22% with 180 of 384 experts split, then +12% with all split</td><td><code>partial01</code>, <code>full01</code></td></tr>
+<tr><td>When RAM is full, experts that the GPU also holds, and then the least-used ones, leave first</td><td>SSD reads −15 to −25%; story about +7%, code no clear gain</td><td><code>reuse01</code></td></tr>
+<tr><td>The engine's learned split of RAM experts between CPU work and GPU copies, repaired; RAM experts stay on the CPU while a short SSD read runs</td><td>story about +12%, code no difference</td><td><code>share01</code></td></tr>
+<tr><td>The same for passes of three and more tokens</td><td>code +9%, story noisy; later +4.0 ± 0.8% on two other texts</td><td><code>wide01</code>, <code>plan03</code></td></tr>
+<tr><td>127 instead of 115 experts per layer in RAM</td><td>SSD reads −9 and −11%</td><td><code>wide01</code></td></tr>
+<tr><td>The GPU keeps the experts used most in the last passes</td><td>story 4.1 s less per answer; later +5.6 and +3.5% on two other texts</td><td><code>add01</code>, <code>plan02</code></td></tr>
+<tr><td>Early SSD reads for the experts that the engine expects next, repaired and limited to the router's first three ranks</td><td>+6.0 ± 2.1% over four prompts; with the GPU rule of the row above +11.6 and +9.5%</td><td><code>next01</code>, <code>plan02</code></td></tr>
+<tr><td>RAM places spread unevenly over the layers</td><td>+5.8 and +2.4% on the texts it was fitted on; not shown on other texts</td><td><code>next02</code>, <code>plan03</code></td></tr>
+<tr><td>Smaller pieces of CPU work, so the cores read the RAM in order</td><td>+1.5 ± 1.0%</td><td><code>fine01</code></td></tr>
+<tr><td>The experts of the prompt stay in RAM</td><td>SSD reads −14%, speed +3.5 ± 1.5% (one pair)</td><td><code>keep01</code></td></tr>
+<tr><td><strong>All of the above together</strong></td><td>17.6-17.7 tokens/s on ten new prompts, 8 of 8 graded tasks</td><td><code>skip10</code>, <code>base02</code>, <code>grade04</code></td></tr>
+</table></div></details>
+<details><summary>Waiting for the first token</summary>
+<div class="scroll"><table>
+<tr><th>Speedup</th><th>Gain</th><th>Test</th></tr>
+<tr><td>Prompts read from both SSDs</td><td>37 tokens: 5.9 → 3.3 s; 3,000 tokens: 27.7 → 14.8 s</td><td><code>prompt01</code></td></tr>
+<tr><td>The same for prompts of 8,334 tokens and more</td><td>about 15,400 tokens: 36-41 → 18 s. Installed: 33,000 tokens in 42 instead of 75 s</td><td><code>long01</code>, <code>long02</code>, <code>install02</code></td></tr>
+</table></div></details>
+<details><summary>Every rule that skips or favours experts (not installed)</summary>
+<div class="scroll"><table><tr><th class="">Rule</th><th class="n">KL</th><th class="n">Extra KL, × 10⁻⁴</th><th class="n">Other top token</th><th class="n">Extra KL per ms saved, × 10⁻⁴</th><th class="n">Writing speed</th></tr><tr><td class="">No rule</td><td class="n">0.00363</td><td class="n"></td><td class="n">1.74%</td><td class="n"></td><td class="n">reference</td></tr><tr><td class="">Prefer experts already in memory (a bonus of 0.1 in the router's score)*</td><td class="n">0.00567</td><td class="n">+22.0 ± 4.7</td><td class="n">2.62%</td><td class="n"></td><td class="n">+16.7 ± 1.5%</td></tr><tr><td class="">Skip the weakest</td><td class="n">0.00624</td><td class="n">+26.2 ± 5.4</td><td class="n">2.59%</td><td class="n">2.4</td><td class="n">+21.0 ± 2.8%</td></tr><tr><td class=""><strong>Skip rule: the weakest, and the second weakest if it is on the SSDs</strong></td><td class="n">0.00813</td><td class="n">+45.0 ± 8.8</td><td class="n">2.64%</td><td class="n">3.0</td><td class="n"><strong>+35.7 ± 2.2%</strong></td></tr><tr><td class="">…and the third weakest if it is on the SSDs</td><td class="n">0.00981</td><td class="n">+61.9 ± 11.4</td><td class="n"></td><td class="n">3.3</td><td class="n">not run</td></tr><tr><td class="">Skip by weight in the sum: below 0.10 in RAM, below 0.15 on the SSDs</td><td class="n">0.00974</td><td class="n">+61.1 ± 11.2</td><td class="n">3.37%</td><td class="n">3.3</td><td class="n">not run</td></tr><tr><td class="">Skip the two weakest</td><td class="n">0.01241</td><td class="n">+87.8 ± 15.4</td><td class="n"></td><td class="n">4.5</td><td class="n">not run</td></tr><tr><td class="">Skip by weight in the sum: below 0.10 in RAM, below 0.19 on the SSDs</td><td class="n">0.01433</td><td class="n">+107.1 ± 16.9</td><td class="n">3.51%</td><td class="n">4.7</td><td class="n">not run</td></tr><tr><td class="">Skip rule, remaining weights scaled up</td><td class="n">0.01076</td><td class="n">+71.4 ± 11.6</td><td class="n">3.28%</td><td class="n">4.8</td><td class="n">not run</td></tr><tr><td class="">Replace the weakest by one that the GPU holds</td><td class="n">0.00795</td><td class="n">+43.2 ± 7.3</td><td class="n"></td><td class="n">4.2</td><td class="n">not run</td></tr><tr><td class="">Read only part of each expert (skip the rows that the expert's own gate nearly switches off, below 0.3)</td><td class="n">0.0382</td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n">not run</td></tr></table></div><p class="note">*Measured with four tokens per pass, against its own floor of 0.0035. Errors of extra KL are paired against no rule.</p>
+<p class="note">"Other top token" is the share of positions where the model's most likely next token differs from the original model's. Work saved is calculated from the timer records; writing speed is measured on ten prompts against the installed set. An expert is skipped only if the GPU does not hold it and every token of the pass ranks it that low.</p>
+</details>
+<details><summary>Tried and dropped</summary>
+<div class="scroll"><table>
+<tr><th>Idea</th><th>Result</th><th>Test</th></tr>
+<tr><td>Load SSD experts into the CPU cache as soon as they land</td><td>landed experts 2.3-2.9 ms cheaper per token, no gain overall</td><td><code>wide01</code></td></tr>
+<tr><td>Load guessed experts into the CPU cache in idle time</td><td>1.8% slower</td><td><code>warm01</code></td></tr>
+<tr><td>Compute each SSD expert the moment it lands</td><td>no gain shown</td><td><code>add01</code></td></tr>
+<tr><td>First version of early SSD reads</td><td>no gain or slower; its reader had a bug</td><td><code>stall02</code>, <code>predict01</code></td></tr>
+<tr><td>More early SSD reads in flight (8 or 16 per drive); a lower confidence limit for the draft model's guesses</td><td>inside the spread</td><td><code>next02</code></td></tr>
+<tr><td>Keep twice as many experts of the draft model on the GPU (64 instead of 32 in each of its stages)</td><td>better drafts, but three fewer GPU places per layer for the big model; 3.5 ± 0.8% slower</td><td><code>draft03</code></td></tr>
+<tr><td>At most two tokens per pass</td><td>no benefit</td><td><code>draft01</code></td></tr>
+<tr><td>Other rules for which expert leaves RAM first</td><td>all within about 1%</td><td>replay of recorded runs</td></tr>
+<tr><td>Compress the weights without loss</td><td>2.6% smaller; unpacking costs more than it saves</td><td>short test program</td></tr>
+<tr><td>Large memory pages; prefetching past the CPU cache</td><td>no gain</td><td>short test programs</td></tr>
+<tr><td>More CPU cores</td><td>the CPU part is limited by the RAM</td><td>short test programs</td></tr>
+</table></div></details>
+</section>
+
+<section id="method">
+<div class="eyebrow">07 · How we measured</div>
+<h2>Method</h2>
+<div class="cols">
+<div>
+<p><strong>Machine.</strong> One Windows PC: RTX 5090 (32 GB, 575 W), Ryzen 9 9950X3D, 192 GB RAM, two SSDs. One request at a time.</p>
+<p><strong>Model.</strong> The released 510 GB DeepSeek V4.1 Flash 1214, with its original MXFP4 expert weights, in a local build of the Basalt inference engine.</p>
+<p><strong>Speed.</strong> Tokens per second after the first token, from the engine's timer. Where we could, we ran both settings of a comparison in one test session, because the same setting drifted by up to 7% between sessions. The tables mark the exceptions. Long answers run faster than short ones.</p>
+</div>
+<div>
+<p><strong>Fidelity.</strong> KL from the original model's next-token probabilities on 16 conversations (5,876 positions), with the recorded text fed in two tokens at a time. The reference is the original model at its released precision. Errors are one standard error: over conversations for KL, over prompts for speed.</p>
+<p><strong>Graded tasks.</strong> Eight tasks with thinking, checked by program. They show breakage, not losses of a few percent.</p>
+</div>
+</div>
+<p class="small"><strong>Test names</strong> (folders of our notes): path <code>github01</code>, <code>partial01</code>, <code>full01</code>, <code>reddit02</code>, <code>skip10</code>; time per token <code>skip10</code>; fidelity <code>skip01</code>, <code>ssd01</code>, <code>rules01</code>, <code>prior02</code>; layers and thinking <code>rules02</code>; graded tasks <code>grade04</code>-<code>grade06</code>.</p>
+<p class="small"><a href="#top">Back to the top ↑</a> · DeepSeek V4.1 Flash 1214 · 17 December 2026, 12:29 Eastern</p>
+</section>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+// ponytail: one shared tooltip for every [data-tip] mark; values also live in labels and tables
+(function(){var t=document.getElementById('tip');
+function show(e){var m=e.target.closest&&e.target.closest('[data-tip]');if(!m){t.style.display='none';return}
+t.textContent=m.getAttribute('data-tip');t.style.display='block';
+var r=m.getBoundingClientRect(),x=(e.clientX||r.left+r.width/2)+12,y=(e.clientY||r.top)+14;
+t.style.left=Math.min(x,innerWidth-t.offsetWidth-8)+'px';t.style.top=Math.min(y,innerHeight-t.offsetHeight-8)+'px'}
+['pointermove','focusin'].forEach(function(k){document.addEventListener(k,show)});
+document.addEventListener('pointerleave',function(){t.style.display='none'});
+document.addEventListener('focusout',function(){t.style.display='none'})})();
+</script>
+</body>
+</html>
